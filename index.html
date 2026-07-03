@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Case 浏览器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.10);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.65);
+      --muted2: rgba(255,255,255,0.50);
+      --accent: #7c3aed;
+      --accent2: #22c55e;
+      --shadow: 0 18px 55px rgba(0,0,0,0.40);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 0%, rgba(124,58,237,0.25), transparent 60%),
+        radial-gradient(900px 500px at 55% 90%, rgba(59,130,246,0.15), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(10, 15, 30, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 18px 12px;
+    }
+    .title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tabs {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select: none;
+    }
+    .tab:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.20); }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(124,58,237,0.35), rgba(59,130,246,0.22));
+      border-color: rgba(124,58,237,0.55);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 980px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    /* min-width:1400 原来是 3 列，这里按需求固定最多 2 列 */
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 1px solid rgba(124,58,237,0.45);
+      background: rgba(124,58,237,0.18);
+      color: rgba(255,255,255,0.92);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      max-width: 60%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-header {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-header-top {
+      padding-right: 140px;
+    }
+    .case-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: rgba(255,255,255,0.90);
+      letter-spacing: 0.2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prompt {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 10px 10px;
+      line-height: 1.45;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .prompt .label {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+    .prompt pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.86);
+    }
+
+    .row-title {
+      margin: 10px 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .img-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .img-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .pair-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .img-item {
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .img-wrap {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: rgba(255,255,255,0.04);
+      display: grid;
+      place-items: center;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      cursor: zoom-in;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .img-wrap img:hover { transform: scale(1.02); filter: brightness(1.05); }
+    .img-wrap .missing {
+      padding: 10px;
+      color: rgba(255,255,255,0.55);
+      font-size: 12px;
+      text-align: center;
+    }
+    .img-caption {
+      padding: 8px 10px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.72);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .footer-note {
+      margin: 14px 0 0;
+      color: var(--muted2);
+      font-size: 11px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,0.78);
+      z-index: 100;
+      padding: 24px;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox-inner {
+      width: 90vw;
+      height: 90vh;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(10, 15, 30, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      color: rgba(255,255,255,0.78);
+      font-size: 12px;
+    }
+    .lightbox-bar .btn {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.90);
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .lightbox-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      cursor: zoom-out;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .hide { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <h1>Case 浏览器（单页）</h1>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid" id="grid"></div>
+    <div class="footer-note">提示：点击任意图片可放大预览；顶部标签可筛选分类。</div>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-inner" role="dialog" aria-modal="true">
+      <div class="lightbox-bar">
+        <div id="lightboxTitle">预览</div>
+        <button class="btn" id="lightboxClose">关闭 (Esc)</button>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"categories": ["人物头部替换", "人物完整替换", "服装替换_服装外观修改", "物体_人物增加", "物体_内容替换", "颜色_材质_局部属性修改"], "cases": [{"category": "人物头部替换", "case": "01_exp7train_000425_src0087142_留着短款铂金色头发的头部", "prompt_zh": "将男孩的光头替换为留着短款铂金色头发的头部", "prompt_en": "Replace the boy's bald head with one having short, platinum blonde hair, maintaining the same pose and position within the video scene.", "refs": [{"label": "标准参考图", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/标准参考图.png"}, {"label": "增广图1", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/增广图1.png"}, {"label": "增广图2", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/增广图2.png"}, {"label": "增广图3", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/输入图.png"}, {"label": "编辑结果", "src": "人物头部替换/01_exp7train_000425_src0087142_留着短款铂金色头发的头部/编辑结果.png"}]}, {"category": "人物头部替换", "case": "02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物", "prompt_zh": "将图中的男士替换为戴着经典黑色软呢帽的同一人物形象，保持相同姿势和位置", "prompt_en": "Replace the man with the same figure wearing a classic black fedora hat, maintaining the same pose and position within the scene.", "refs": [{"label": "标准参考图", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/标准参考图.jpg"}, {"label": "增广图1", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/增广图1.png"}, {"label": "增广图2", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/增广图2.png"}, {"label": "增广图3", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/输入图.png"}, {"label": "编辑结果", "src": "人物头部替换/02_exp7train_003263_src0104262_戴着经典黑色软呢帽的人物/编辑结果.png"}]}, {"category": "人物头部替换", "case": "03_exp7train_006724_src0126182_没有眼镜的男人的脸", "prompt_zh": "将戴墨镜的男人的脸替换为没有眼镜的男人的脸，确保脸部位置和姿势不变。", "prompt_en": "Replace the man with sunglasses with the man’s face without eyewear, ensuring the face appears in the same position and pose.", "refs": [{"label": "标准参考图", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/标准参考图.jpg"}, {"label": "增广图1", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/增广图1.png"}, {"label": "增广图2", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/增广图2.png"}, {"label": "增广图3", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/输入图.png"}, {"label": "编辑结果", "src": "人物头部替换/03_exp7train_006724_src0126182_没有眼镜的男人的脸/编辑结果.png"}]}, {"category": "人物头部替换", "case": "04_exp7train_006739_src0126267_不戴任何帽子的男人", "prompt_zh": "将戴着黑色软呢帽的男人替换成不戴任何帽子的男人，保持完全相同的姿势和位置。", "prompt_en": "Replace the man wearing the black fedora hat with the man without any hat, maintaining the exact same pose and position.", "refs": [{"label": "标准参考图", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/标准参考图.jpg"}, {"label": "增广图1", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/增广图1.png"}, {"label": "增广图2", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/增广图2.png"}, {"label": "增广图3", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/输入图.png"}, {"label": "编辑结果", "src": "人物头部替换/04_exp7train_006739_src0126267_不戴任何帽子的男人/编辑结果.png"}]}, {"category": "人物头部替换", "case": "05_exp7train_007673_src0132543_没有任何头部配饰的男人", "prompt_zh": "将戴软呢帽的男人替换为没有任何头部配饰的同一个男人，保持相同的姿势和位置。", "prompt_en": "Replace the man wearing the fedora hat with the same man without any head accessories, preserving the same pose and position.", "refs": [{"label": "标准参考图", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/标准参考图.jpg"}, {"label": "增广图1", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/增广图1.png"}, {"label": "增广图2", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/增广图2.png"}, {"label": "增广图3", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/输入图.png"}, {"label": "编辑结果", "src": "人物头部替换/05_exp7train_007673_src0132543_没有任何头部配饰的男人/编辑结果.png"}]}, {"category": "人物完整替换", "case": "01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士", "prompt_zh": "将图中的男士替换为一位有着银发和皱纹的老年绅士，保持其在场景中的位置和姿势不变。", "prompt_en": "Replace the man with an elderly gentleman with silver hair and wrinkles, maintaining the same position and pose within the scene.", "refs": [{"label": "标准参考图", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/标准参考图.png"}, {"label": "增广图1", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/增广图1.png"}, {"label": "增广图2", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/增广图2.png"}, {"label": "增广图3", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/输入图.png"}, {"label": "编辑结果", "src": "人物完整替换/01_exp7train_000015_src0084616_一位有着银发和皱纹的老年绅士/编辑结果.png"}]}, {"category": "人物完整替换", "case": "02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人", "prompt_zh": "将视频场景中的男子替换为一位有着银发和皱纹的睿智老人，确保新人物保持相同的位置和姿势。", "prompt_en": "Replace the man with a wise elderly man featuring silver hair and wrinkles, ensuring the new figure retains the same position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/标准参考图.png"}, {"label": "增广图1", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/增广图1.png"}, {"label": "增广图2", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/增广图2.png"}, {"label": "增广图3", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/输入图.png"}, {"label": "编辑结果", "src": "人物完整替换/02_exp7train_000019_src0084645_一位有着银发和皱纹的睿智老人/编辑结果.png"}]}, {"category": "人物完整替换", "case": "03_exp7train_000124_src0085308_穿着白色polo衫的小男孩", "prompt_zh": "将视频场景中的男人替换成穿着白色polo衫的小男孩，保持相同姿势和位置", "prompt_en": "Replace the man with a young boy wearing a white polo shirt, maintaining the same pose and position within the video scene.", "refs": [{"label": "标准参考图", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/标准参考图.png"}, {"label": "增广图1", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/增广图1.png"}, {"label": "增广图2", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/增广图2.png"}, {"label": "增广图3", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/输入图.png"}, {"label": "编辑结果", "src": "人物完整替换/03_exp7train_000124_src0085308_穿着白色polo衫的小男孩/编辑结果.png"}]}, {"category": "人物完整替换", "case": "04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子", "prompt_zh": "将穿着黑色T恤和帽子的男子替换为穿着亮红色连帽衫的年轻男子", "prompt_en": "Replace the man wearing a black t-shirt and cap with a young man in a bright red hoodie, maintaining the same pose and position within the scene.", "refs": [{"label": "标准参考图", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/标准参考图.png"}, {"label": "增广图1", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/增广图1.png"}, {"label": "增广图2", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/增广图2.png"}, {"label": "增广图3", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/输入图.png"}, {"label": "编辑结果", "src": "人物完整替换/04_exp7train_000250_src0086047_穿着亮红色连帽衫的年轻男子/编辑结果.png"}]}, {"category": "人物完整替换", "case": "05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性", "prompt_zh": "将视频场景中的女性替换为穿着定制深海军蓝商务套装的女性，保持相同的姿势和位置。", "prompt_en": "Replace the woman with a woman in a tailored dark navy business suit, maintaining the same pose and position within the video scene.", "refs": [{"label": "标准参考图", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/标准参考图.jpg"}, {"label": "增广图1", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/增广图1.png"}, {"label": "增广图2", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/增广图2.png"}, {"label": "增广图3", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/增广图3.png"}], "main": [{"label": "编辑输入", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/输入图.png"}, {"label": "编辑结果", "src": "人物完整替换/05_exp7train_000422_src0087131_穿着定制深海军蓝商务套装的女性/编辑结果.png"}]}, {"category": "服装替换_服装外观修改", "case": "01_exp7train_000004_src0084534_鲜红色泳裤", "prompt_zh": "将男子的米色短裤替换为鲜红色泳裤", "prompt_en": "Replace the man's beige shorts with bright red swim trunks, making sure the new shorts fit his pose and position perfectly in the video scene.", "refs": [{"label": "标准参考图", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/标准参考图.png"}, {"label": "增广图1", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/增广图1.png"}, {"label": "增广图2", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/增广图2.png"}, {"label": "增广图3", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/增广图3.png"}], "main": [{"label": "编辑输入", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/输入图.png"}, {"label": "编辑结果", "src": "服装替换_服装外观修改/01_exp7train_000004_src0084534_鲜红色泳裤/编辑结果.png"}]}, {"category": "服装替换_服装外观修改", "case": "02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫", "prompt_zh": "将女士的浅蓝色西装外套和白色衬衫替换为一套利落的深海军蓝商务套装和白色女式衬衫，保持场景中相同的位置和姿势。", "prompt_en": "Replace the woman's light blue blazer and white shirt with a sharp dark navy blue business suit and white blouse, maintaining the same position and pose within the scene.", "refs": [{"label": "标准参考图", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/标准参考图.png"}, {"label": "增广图1", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/增广图1.png"}, {"label": "增广图2", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/增广图2.png"}, {"label": "增广图3", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/增广图3.png"}], "main": [{"label": "编辑输入", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/输入图.png"}, {"label": "编辑结果", "src": "服装替换_服装外观修改/02_exp7train_000005_src0084539_一套利落的深海军蓝商务套装和白色女式衬衫/编辑结果.png"}]}, {"category": "服装替换_服装外观修改", "case": "03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫", "prompt_zh": "将成年女性的芥末黄色毛衣替换为浅淡的夏季夹克和白色衬衫", "prompt_en": "Replace the adult woman’s mustard yellow sweater with a light pastel summer jacket and white blouse, maintaining the same position and pose within the scene.", "refs": [{"label": "标准参考图", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/标准参考图.png"}, {"label": "增广图1", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/增广图1.png"}, {"label": "增广图2", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/增广图2.png"}, {"label": "增广图3", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/增广图3.png"}], "main": [{"label": "编辑输入", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/输入图.png"}, {"label": "编辑结果", "src": "服装替换_服装外观修改/03_exp7train_000007_src0084556_浅淡的夏季夹克和白色衬衫/编辑结果.png"}]}, {"category": "服装替换_服装外观修改", "case": "04_exp7train_000012_src0084595_鲜艳红色背心", "prompt_zh": "将赤裸上身的男子替换为穿着鲜艳红色背心的男子，保留姿势和位置", "prompt_en": "Replace the shirtless man with one wearing a vibrant red tank top, preserving his exact pose and position within the scene.", "refs": [{"label": "标准参考图", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/标准参考图.png"}, {"label": "增广图1", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/增广图1.png"}, {"label": "增广图2", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/增广图2.png"}, {"label": "增广图3", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/增广图3.png"}], "main": [{"label": "编辑输入", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/输入图.png"}, {"label": "编辑结果", "src": "服装替换_服装外观修改/04_exp7train_000012_src0084595_鲜艳红色背心/编辑结果.png"}]}, {"category": "服装替换_服装外观修改", "case": "05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带", "prompt_zh": "将视频中男子的polo衫替换为一套利落的深灰色商务西装、白色衬衫和红色领带，保持相同的姿势和位置。", "prompt_en": "Replace the man's polo shirt with a sharp dark grey business suit, white shirt, and red tie, keeping the same pose and position in the video.", "refs": [{"label": "标准参考图", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/标准参考图.png"}, {"label": "增广图1", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/增广图1.png"}, {"label": "增广图2", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/增广图2.png"}, {"label": "增广图3", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/增广图3.png"}], "main": [{"label": "编辑输入", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/输入图.png"}, {"label": "编辑结果", "src": "服装替换_服装外观修改/05_exp7train_000013_src0084609_一套利落的深灰色商务西装_白色衬衫和红色领带/编辑结果.png"}]}, {"category": "物体_人物增加", "case": "01_exp7train_000001_src0084517_一条优雅的珍珠项链", "prompt_zh": "给女士添加一条优雅的珍珠项链", "prompt_en": "Add an elegant pearl necklace to the woman, ensuring it fits her pose and position perfectly within the scene.", "refs": [{"label": "标准参考图", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/标准参考图.png"}, {"label": "增广图1", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/增广图1.png"}, {"label": "增广图2", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/增广图2.png"}, {"label": "增广图3", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/输入图.png"}, {"label": "编辑结果", "src": "物体_人物增加/01_exp7train_000001_src0084517_一条优雅的珍珠项链/编辑结果.png"}]}, {"category": "物体_人物增加", "case": "02_exp7train_000045_src0084785_一条珍珠项链", "prompt_zh": "给这位女士添加一条珍珠项链，确保她在场景中保持相同的姿势和位置。", "prompt_en": "Add a pearl necklace to the woman, ensuring she maintains the same pose and position in the scene.", "refs": [{"label": "标准参考图", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/标准参考图.png"}, {"label": "增广图1", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/增广图1.png"}, {"label": "增广图2", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/增广图2.png"}, {"label": "增广图3", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/输入图.png"}, {"label": "编辑结果", "src": "物体_人物增加/02_exp7train_000045_src0084785_一条珍珠项链/编辑结果.png"}]}, {"category": "物体_人物增加", "case": "03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽", "prompt_zh": "在男人的头上添加一顶经典的棕色费多拉帽", "prompt_en": "Add a classic brown fedora hat to the man's head, ensuring the same position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/标准参考图.png"}, {"label": "增广图1", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/增广图1.png"}, {"label": "增广图2", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/增广图2.png"}, {"label": "增广图3", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/输入图.png"}, {"label": "编辑结果", "src": "物体_人物增加/03_exp7train_000257_src0086080_一顶经典的棕色费多拉帽/编辑结果.png"}]}, {"category": "物体_人物增加", "case": "04_exp7train_000600_src0088080_一顶经典的黑色软呢帽", "prompt_zh": "给这个男人添加一顶经典的黑色软呢帽", "prompt_en": "Add a classic black fedora hat to the man, ensuring it maintains the same position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/标准参考图.jpg"}, {"label": "增广图1", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/增广图1.png"}, {"label": "增广图2", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/增广图2.png"}, {"label": "增广图3", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/输入图.png"}, {"label": "编辑结果", "src": "物体_人物增加/04_exp7train_000600_src0088080_一顶经典的黑色软呢帽/编辑结果.png"}]}, {"category": "物体_人物增加", "case": "05_exp7train_002099_src0096996_一条优雅的珍珠手链", "prompt_zh": "在女士的手腕上添加一条优雅的珍珠手链", "prompt_en": "Add an elegant pearl bracelet to the woman’s wrist, maintaining the same pose and position within the scene.", "refs": [{"label": "标准参考图", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/标准参考图.jpg"}, {"label": "增广图1", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/增广图1.png"}, {"label": "增广图2", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/增广图2.png"}, {"label": "增广图3", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/输入图.png"}, {"label": "编辑结果", "src": "物体_人物增加/05_exp7train_002099_src0096996_一条优雅的珍珠手链/编辑结果.png"}]}, {"category": "物体_内容替换", "case": "01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇", "prompt_zh": "将白色花簇替换为鲜艳的薰衣草紫色花簇", "prompt_en": "Replace the white flower clusters with vivid lavender purple flower clusters, ensuring they hold the same position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/标准参考图.png"}, {"label": "增广图1", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/增广图1.png"}, {"label": "增广图2", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/增广图2.png"}, {"label": "增广图3", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/输入图.png"}, {"label": "编辑结果", "src": "物体_内容替换/01_exp7train_000002_src0084523_鲜艳的薰衣草紫色花簇/编辑结果.png"}]}, {"category": "物体_内容替换", "case": "02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子", "prompt_zh": "将白色厨房桌子替换为带有彩色马赛克瓷砖桌面的桌子", "prompt_en": "Replace the white kitchen table with a colorful mosaic tile top table, ensuring it keeps the original position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/标准参考图.png"}, {"label": "增广图1", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/增广图1.png"}, {"label": "增广图2", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/增广图2.png"}, {"label": "增广图3", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/输入图.png"}, {"label": "编辑结果", "src": "物体_内容替换/02_exp7train_000003_src0084527_带有彩色马赛克瓷砖桌面的桌子/编辑结果.png"}]}, {"category": "物体_内容替换", "case": "03_exp7train_000006_src0084543_一朵精致的粉色花朵", "prompt_zh": "将黄色的花替换成一朵精致的粉色花朵", "prompt_en": "Replace the yellow flower with a delicate pink blossom, ensuring it maintains the flower's exact position and pose within the scene.", "refs": [{"label": "标准参考图", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/标准参考图.png"}, {"label": "增广图1", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/增广图1.png"}, {"label": "增广图2", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/增广图2.png"}, {"label": "增广图3", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/输入图.png"}, {"label": "编辑结果", "src": "物体_内容替换/03_exp7train_000006_src0084543_一朵精致的粉色花朵/编辑结果.png"}]}, {"category": "物体_内容替换", "case": "04_exp7train_000008_src0084565_单色灰度花簇", "prompt_zh": "将粉色花簇替换为单色灰度花簇", "prompt_en": "Replace the pink flower cluster with a monochrome grayscale flower cluster, maintaining the flower’s exact position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/标准参考图.png"}, {"label": "增广图1", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/增广图1.png"}, {"label": "增广图2", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/增广图2.png"}, {"label": "增广图3", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/输入图.png"}, {"label": "编辑结果", "src": "物体_内容替换/04_exp7train_000008_src0084565_单色灰度花簇/编辑结果.png"}]}, {"category": "物体_内容替换", "case": "05_exp7train_000009_src0084566_金黄色的秋日樱花", "prompt_zh": "将浅粉色樱花替换为金黄色的秋日樱花", "prompt_en": "Replace the light pink cherry blossoms with golden autumn-hued cherry blossoms, ensuring they retain the same position and pose in the scene.", "refs": [{"label": "标准参考图", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/标准参考图.png"}, {"label": "增广图1", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/增广图1.png"}, {"label": "增广图2", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/增广图2.png"}, {"label": "增广图3", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/增广图3.png"}], "main": [{"label": "编辑输入", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/输入图.png"}, {"label": "编辑结果", "src": "物体_内容替换/05_exp7train_000009_src0084566_金黄色的秋日樱花/编辑结果.png"}]}, {"category": "颜色_材质_局部属性修改", "case": "01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车", "prompt_zh": "将黄色的梅赛德斯跑车替换成同款的哑光黑色光滑版本", "prompt_en": "Replace the yellow Mercedes sports car with the same model in a sleek matte black finish, ensuring it maintains the car's exact position and pose within the scene.", "refs": [{"label": "标准参考图", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/标准参考图.png"}, {"label": "增广图1", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/增广图1.png"}, {"label": "增广图2", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/增广图2.png"}, {"label": "增广图3", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/增广图3.png"}], "main": [{"label": "编辑输入", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/输入图.png"}, {"label": "编辑结果", "src": "颜色_材质_局部属性修改/01_exp7train_000000_src0084498_哑光黑色的梅赛德斯跑车/编辑结果.png"}]}, {"category": "颜色_材质_局部属性修改", "case": "02_exp7train_000027_src0084667_铂金色的头发", "prompt_zh": "将女性的头发颜色替换为铂金色", "prompt_en": "Replace the woman’s hair color with platinum blonde, maintaining the same pose and position within the video scene.", "refs": [{"label": "标准参考图", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/标准参考图.png"}, {"label": "增广图1", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/增广图1.png"}, {"label": "增广图2", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/增广图2.png"}, {"label": "增广图3", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/增广图3.png"}], "main": [{"label": "编辑输入", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/输入图.png"}, {"label": "编辑结果", "src": "颜色_材质_局部属性修改/02_exp7train_000027_src0084667_铂金色的头发/编辑结果.png"}]}, {"category": "颜色_材质_局部属性修改", "case": "03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆", "prompt_zh": "将经典汽车的前部油漆替换为鲜艳、有光泽的糖果红色", "prompt_en": "Replace the classic car's front paint with a vibrant, glossy candy red color, ensuring it retains the same position and pose within the video scene.", "refs": [{"label": "标准参考图", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/标准参考图.png"}, {"label": "增广图1", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/增广图1.png"}, {"label": "增广图2", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/增广图2.png"}, {"label": "增广图3", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/增广图3.png"}], "main": [{"label": "编辑输入", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/输入图.png"}, {"label": "编辑结果", "src": "颜色_材质_局部属性修改/03_exp7train_000028_src0084670_鲜艳_有光泽的糖果红色的经典汽车前部油漆/编辑结果.png"}]}, {"category": "颜色_材质_局部属性修改", "case": "04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发", "prompt_zh": "将女性的头发改为铂金色并带有柔和波浪", "prompt_en": "Change the woman’s hair color to platinum blonde with soft waves, preserving her exact pose and position in the video scene.", "refs": [{"label": "标准参考图", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/标准参考图.png"}, {"label": "增广图1", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/增广图1.png"}, {"label": "增广图2", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/增广图2.png"}, {"label": "增广图3", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/增广图3.png"}], "main": [{"label": "编辑输入", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/输入图.png"}, {"label": "编辑结果", "src": "颜色_材质_局部属性修改/04_exp7train_000056_src0084874_铂金色带有柔和波浪的头发/编辑结果.png"}]}, {"category": "颜色_材质_局部属性修改", "case": "05_exp7train_000072_src0084991_闪亮的铂金色头发", "prompt_zh": "将女性的头发颜色替换为闪亮的铂金色", "prompt_en": "Replace the woman's hair color with shiny platinum blonde, ensuring it maintains the same style, pose, and position within the scene.", "refs": [{"label": "标准参考图", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/标准参考图.png"}, {"label": "增广图1", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/增广图1.png"}, {"label": "增广图2", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/增广图2.png"}, {"label": "增广图3", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/增广图3.png"}], "main": [{"label": "编辑输入", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/输入图.png"}, {"label": "编辑结果", "src": "颜色_材质_局部属性修改/05_exp7train_000072_src0084991_闪亮的铂金色头发/编辑结果.png"}]}]};
+
+    const tabsEl = document.getElementById('tabs');
+    const gridEl = document.getElementById('grid');
+    const metaEl = document.getElementById('meta');
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxStage = document.getElementById('lightboxStage');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    let activeCategory = '全部';
+
+    function makeTab(label) {
+      const el = document.createElement('div');
+      el.className = 'tab' + (label === activeCategory ? ' active' : '');
+      el.textContent = label;
+      el.addEventListener('click', () => {
+        activeCategory = label;
+        [...tabsEl.children].forEach(c => c.classList.toggle('active', c.textContent === activeCategory));
+        render();
+      });
+      return el;
+    }
+
+    function imgItem(item) {
+      const wrap = document.createElement('div');
+      wrap.className = 'img-item';
+
+      const iw = document.createElement('div');
+      iw.className = 'img-wrap';
+
+      if (!item.src) {
+        const m = document.createElement('div');
+        m.className = 'missing';
+        m.textContent = '缺失';
+        iw.appendChild(m);
+      } else {
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = item.src;
+        img.alt = item.label;
+        img.addEventListener('click', () => openLightbox(item.src, item.label));
+        iw.appendChild(img);
+      }
+
+      const cap = document.createElement('div');
+      cap.className = 'img-caption';
+      cap.textContent = item.label;
+
+      wrap.appendChild(iw);
+      wrap.appendChild(cap);
+      return wrap;
+    }
+
+    function card(c) {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.dataset.category = c.category;
+
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = c.category;
+      el.appendChild(tag);
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const headerTop = document.createElement('div');
+      headerTop.className = 'card-header-top';
+
+      const name = document.createElement('div');
+      name.className = 'case-name';
+      name.title = c.case;
+      name.textContent = c.case;
+
+      const prompt = document.createElement('div');
+      prompt.className = 'prompt';
+
+      const l1 = document.createElement('div');
+      l1.className = 'label';
+      l1.textContent = 'Prompt（中文 / English）';
+
+      const pre = document.createElement('pre');
+      const zh = c.prompt_zh || '';
+      const en = c.prompt_en || '';
+      pre.textContent = ("ZH: " + zh + "\nEN: " + en).trim();
+
+      prompt.appendChild(l1);
+      prompt.appendChild(pre);
+
+      headerTop.appendChild(name);
+      header.appendChild(headerTop);
+      header.appendChild(prompt);
+      el.appendChild(header);
+
+      const rt1 = document.createElement('div');
+      rt1.className = 'row-title';
+      rt1.textContent = '参考图（标准参考图 / 增广图1~3）';
+      el.appendChild(rt1);
+
+      const refs = document.createElement('div');
+      refs.className = 'img-row';
+      c.refs.forEach(r => refs.appendChild(imgItem(r)));
+      el.appendChild(refs);
+
+      const rt2 = document.createElement('div');
+      rt2.className = 'row-title';
+      rt2.textContent = '编辑输入 vs 编辑结果';
+      el.appendChild(rt2);
+
+      const pair = document.createElement('div');
+      pair.className = 'pair-row';
+      c.main.forEach(m => pair.appendChild(imgItem(m)));
+      el.appendChild(pair);
+
+      return el;
+    }
+
+    function openLightbox(src, title) {
+      lightboxTitle.textContent = title || '预览';
+      lightboxStage.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = title || 'preview';
+      img.addEventListener('click', closeLightbox);
+      lightboxStage.appendChild(img);
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxStage.innerHTML = '';
+    }
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    function render() {
+      gridEl.innerHTML = '';
+      const cases = DATA.cases.filter(c => activeCategory === '全部' ? true : c.category === activeCategory);
+      cases.forEach(c => gridEl.appendChild(card(c)));
+      metaEl.textContent = "分类：" + activeCategory + "  ·  展示 " + cases.length + " / " + DATA.cases.length + " 个 case";
+    }
+
+    // Init
+    tabsEl.appendChild(makeTab('全部'));
+    DATA.categories.forEach(c => tabsEl.appendChild(makeTab(c)));
+    render();
+  </script>
+</body>
+</html>
